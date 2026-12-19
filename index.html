@@ -285,6 +285,8 @@ footer a:hover{color:var(--txt)}
 .hero-av .ring::after{content:"";position:absolute;inset:14%;border-radius:50%;border:1px dashed rgba(255,71,87,.45);animation:spin 18s linear infinite}
 .card-id{z-index:2}
 @keyframes spin{to{transform:rotate(360deg)}}
+.hero-av .av3d{position:absolute;inset:-6% -30%;width:160%;height:112%;display:block;opacity:0;transition:opacity .8s;filter:drop-shadow(0 0 26px rgba(225,29,46,.45)) drop-shadow(0 30px 40px rgba(0,0,0,.7))}
+.hero-av.is3d .av3d{opacity:1}.hero-av.is3d :is(.fig,.ghost){opacity:0!important;visibility:hidden}
 @media (max-width:1100px){.hero-av{position:relative;height:min(58svh,520px);margin:0 auto calc(-.09 * min(58svh,520px))}.hero-av::before{top:0}}
 @media (max-width:700px){.hero-av{height:min(52svh,400px)}}
 
@@ -441,7 +443,7 @@ footer a:hover{color:var(--txt)}
       <span class="kick it">Community moderator</span>
       <span class="rot mono" aria-live="off">Roles held<b id="rot">Moderator</b></span>
     </div>
-    <div class="hero-av" aria-hidden="true"><div class="tilt"><div class="ring"></div><div class="ghost"></div><img class="fig" src="img/avatar-full.webp" alt="" width="449" height="720" fetchpriority="high"></div></div>
+    <div class="hero-av" aria-hidden="true"><div class="tilt"><div class="ring"></div><div class="ghost"></div><canvas class="av3d"></canvas><img class="fig" src="img/avatar-full.webp" alt="" width="449" height="720" fetchpriority="high"></div></div>
     <div class="nm">
       <h1 aria-label="Jace"><span class="h1-name">Jace</span><span class="dot">.</span></h1>
       <div class="h1-out" aria-hidden="true"><span class="h1-oname">Jace</span><span class="dot">.</span></div>
@@ -1093,7 +1095,7 @@ document.fonts.ready.then(()=>{
   const heroST={trigger:'.hero',start:'top top',end:'bottom top',scrub:true};
   gsap.to(nameSplit.chars,{yPercent:i=>-30-i*18,ease:'none',scrollTrigger:heroST});
   gsap.to(outSplit.chars,{yPercent:i=>-60-i*34,rotation:i=>(i-1.5)*6,ease:'none',scrollTrigger:heroST});
-  gsap.to('.hero-av',{yPercent:-14,scale:1.12,rotationY:-22,transformPerspective:1200,ease:'none',scrollTrigger:heroST});
+  gsap.to('.hero-av',{yPercent:-14,scale:1.12,ease:'none',scrollTrigger:heroST});
   gsap.to('.hero-av .ghost',{xPercent:9,ease:'none',scrollTrigger:heroST});
   /* avatar leans into scroll speed, settles when scrolling stops */
   {const lean=gsap.quickTo('.hero-av .fig','rotation',{duration:.6,ease:'power3.out'}),sk=gsap.quickTo('.hero-av .fig','skewY',{duration:.6,ease:'power3.out'});
@@ -1213,8 +1215,9 @@ gsap.ticker.add(()=>{
 
 /* ---------- mouse-only extras ---------- */
 if(fine){
+  const heroAv=$('.hero-av');
   const ary=gsap.quickTo('.hero-av .tilt','rotationY',{duration:1.2,ease:'power3'}),arx=gsap.quickTo('.hero-av .tilt','rotationX',{duration:1.2,ease:'power3'});
-  addEventListener('pointermove',e=>{ary((e.clientX/innerWidth-.5)*30);arx((e.clientY/innerHeight-.5)*-14)},{passive:true});
+  addEventListener('pointermove',e=>{if(!heroAv.classList.contains('is3d')){ary((e.clientX/innerWidth-.5)*30);arx((e.clientY/innerHeight-.5)*-14)}},{passive:true});
   const glx=gsap.quickTo('.glow','x',{duration:1.8,ease:'power3'}),gly=gsap.quickTo('.glow','y',{duration:1.8,ease:'power3'});
   const gx=gsap.quickTo('.hero .hero-grid','x',{duration:2,ease:'power3'});
   const hx=gsap.quickTo('.hero h1','x',{duration:1.6,ease:'power3'}),ox=gsap.quickTo('.h1-out','x',{duration:1.2,ease:'power3'}),oy=gsap.quickTo('.h1-out','y',{duration:1.2,ease:'power3'});
@@ -1251,6 +1254,79 @@ if(fine){
 }
 }
 }
+</script>
+<script type="module">
+/* Real-time 3D R6 avatar, rebuilt from Shaun4211's public outfit (Roblox's 3D mesh API needs login). */
+import * as T from './vendor/three.module.min.js';
+const host=document.querySelector('.hero-av'),cv=host&&host.querySelector('.av3d');
+if(cv&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{
+const R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;
+const S=new T.Scene(),C=new T.PerspectiveCamera(30,449/720,.1,100);C.position.set(0,2.75,13.4);C.lookAt(0,2.6,0);
+S.add(new T.HemisphereLight(0xffe6e8,0x1a0608,1.4));
+const key=new T.DirectionalLight(0xffffff,2.2);key.position.set(4,7,8);S.add(key);
+const rim=new T.DirectionalLight(0xff2a3c,5);rim.position.set(-6,4,-6);S.add(rim);
+const rim2=new T.DirectionalLight(0xff4757,3);rim2.position.set(6,2,-5);S.add(rim2);
+const L=new T.TextureLoader(),tex=u=>{const t=L.load(u);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
+const tT=tex('img/av-torso.webp'),tA=tex('img/av-arm.webp'),tL=tex('img/av-leg.webp');
+const M=(o)=>new T.MeshStandardMaterial({roughness:.85,metalness:0,...o});
+const teal=M({color:0x15403f}),dark=M({color:0x0c0c10,roughness:.6}),shade=0x8a8a8a;
+const box=(w,h,d,mats)=>new T.Mesh(new T.BoxGeometry(w,h,d),mats);
+const six=(front,side,back,top)=>[side,side,top,top,front,back];
+const body=new T.Group();S.add(body);
+/* torso + limbs (R6: torso 2x2x1, limbs 1x2x1), pivots at the shoulders/hips */
+const torso=box(2,2,1,six(M({map:tT}),M({map:tA,color:shade}),M({map:tT,color:0x6a6a6a}),teal));torso.position.y=3;body.add(torso);
+const limb=(x,y,mesh)=>{const g=new T.Group();g.position.set(x,y,0);mesh.position.y=-1;g.add(mesh);body.add(g);return g};
+const armM=six(M({map:tA}),M({map:tA,color:shade}),M({map:tA,color:0x6a6a6a}),teal);
+const armR=limb(-1.5,4,box(1,2,1,armM)),armL=limb(1.5,4,box(1,2,1,armM));
+const legL=limb(.5,2,box(1,2,1,six(M({map:tL}),M({map:tL,color:shade}),M({map:tL,color:0x6a6a6a}),dark)));
+/* Korblox Deathspeaker right leg: thin dark bone leg with a spiked knee and a hip guard */
+const kor=new T.Group(),bone=M({color:0x16161c,roughness:.35,metalness:.6});
+const shin=new T.Mesh(new T.CylinderGeometry(.2,.07,2,10),bone);shin.position.y=-1;kor.add(shin);
+const guard=new T.Mesh(new T.CylinderGeometry(.42,.24,.5,8),bone);guard.position.y=-.2;kor.add(guard);
+const knee=new T.Mesh(new T.ConeGeometry(.13,.55,6),bone);knee.position.set(0,-.95,.18);knee.rotation.x=1.25;kor.add(knee);
+const legR=new T.Group();legR.position.set(-.5,2,0);legR.add(kor);body.add(legR);
+/* headless head slot: shades + headphones float where the head would be */
+const head=new T.Group();head.position.y=4.62;body.add(head);
+const blk=M({color:0x111114,roughness:.25,metalness:.7}),gold=M({color:0xd9a520,roughness:.3,metalness:1,emissive:0x3a2600});
+const lens=new T.Mesh(new T.BoxGeometry(1.05,.22,.08),blk);lens.position.set(0,.05,.55);head.add(lens);
+const band=new T.Mesh(new T.TorusGeometry(.66,.07,8,28,Math.PI),blk);band.position.y=.05;head.add(band);
+for(const s of[-1,1]){const cup=new T.Mesh(new T.CylinderGeometry(.24,.24,.18,18),blk);cup.rotation.z=Math.PI/2;cup.position.set(s*.68,.02,0);head.add(cup)}
+/* Midnight Blue Sparkle Time Fedora */
+const navy=M({color:0x13183a,roughness:.5,metalness:.3,emissive:0x050a2a});
+const brim=new T.Mesh(new T.CylinderGeometry(1,1.04,.06,32),navy);brim.position.y=.62;head.add(brim);
+const crownHat=new T.Mesh(new T.CylinderGeometry(.5,.58,.55,24),navy);crownHat.position.y=.92;head.add(crownHat);
+const ribbon=new T.Mesh(new T.CylinderGeometry(.585,.585,.12,24),M({color:0x2a3cff,emissive:0x1a28c0,emissiveIntensity:.8}));ribbon.position.y=.72;head.add(ribbon);
+/* 8-Bit Royal Crown with its blue fire */
+const crown=new T.Group();crown.position.y=1.24;head.add(crown);
+crown.add(new T.Mesh(new T.CylinderGeometry(.42,.42,.18,8,1,true),gold));
+for(let i=0;i<8;i++){const p=new T.Mesh(new T.BoxGeometry(.14,.2,.06),gold),a=i/8*Math.PI*2;p.position.set(Math.sin(a)*.42,.18,Math.cos(a)*.42);p.rotation.y=a;crown.add(p)}
+const fire=new T.Mesh(new T.ConeGeometry(.3,.9,12,1,true),new T.MeshBasicMaterial({color:0x3fa9ff,transparent:true,opacity:.75,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide}));fire.position.y=.55;crown.add(fire);
+const fire2=new T.Mesh(new T.ConeGeometry(.17,.6,10,1,true),fire.material.clone());fire2.material.color.set(0xbfe8ff);fire2.position.y=.42;crown.add(fire2);
+const glow=new T.PointLight(0x3fa9ff,6,4);glow.position.y=.5;crown.add(glow);
+/* Korblox Mage Staff in the right hand */
+const staff=new T.Group();staff.position.set(0,-2,.25);armR.add(staff);
+const pole=new T.Mesh(new T.CylinderGeometry(.06,.08,6.4,8),bone);pole.position.y=1.4;staff.add(pole);
+for(const s of[-1,1]){const sp=new T.Mesh(new T.ConeGeometry(.08,.7,6),bone);sp.position.set(s*.22,4.35,0);sp.rotation.z=-s*.55;staff.add(sp)}
+const gem=new T.Mesh(new T.OctahedronGeometry(.3,0),M({color:0x7ffcff,emissive:0x19d6e0,emissiveIntensity:2.2,roughness:.2,metalness:.2}));gem.position.y=4.75;gem.scale.y=1.6;staff.add(gem);
+const gemL=new T.PointLight(0x37e8ff,8,5);gemL.position.y=4.75;staff.add(gemL);
+armR.rotation.x=-.35;
+/* sizing, interaction, loop */
+const fit=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()};
+new ResizeObserver(fit).observe(cv);fit();
+let mx=0,my=0,ry=0,rx=0,on=true;
+if(matchMedia('(pointer:fine)').matches)addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+const ck=new T.Clock(),hero=document.querySelector('.hero')||document.body;
+const loop=()=>{const t=ck.getElapsedTime(),sp=Math.min(1,Math.max(0,scrollY/(hero.offsetHeight||innerHeight)));
+  ry+=(mx*1.1+Math.sin(t*.5)*.28+sp*Math.PI*2-ry)*.08;rx+=(my*.25-rx)*.08;body.rotation.set(rx,ry,0);
+  const sw=Math.sin(t*1.6);armL.rotation.x=sw*.18;armR.rotation.x=-.35-sw*.06;legL.rotation.x=-sw*.06;legR.rotation.x=sw*.06;
+  head.position.y=4.62+Math.sin(t*2)*.05;
+  const f=1+Math.sin(t*14)*.08+Math.sin(t*23)*.05;fire.scale.set(f,1+Math.sin(t*11)*.15,f);fire2.scale.y=1+Math.sin(t*17)*.2;glow.intensity=5+Math.sin(t*13)*1.5;
+  gem.rotation.y=t*1.4;gemL.intensity=7+Math.sin(t*3)*2;
+  R.render(S,C)};
+new IntersectionObserver(([e])=>{on=e.isIntersecting;R.setAnimationLoop(on?loop:null)}).observe(host);
+host.classList.add('is3d');
+}catch(e){host.classList.remove('is3d')}}
 </script>
 </body>
 </html>
