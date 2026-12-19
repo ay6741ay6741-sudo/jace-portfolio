@@ -261,6 +261,112 @@ footer .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;p
 footer a:hover{color:var(--txt)}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---------- v2 upgrade: embers, 3D avatar, discord, mod queue, molten footer ---------- */
+#embers{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+
+/* hero avatar (2.5D), stands on the Staff ID card */
+.card-wrap{position:relative}
+.hero-av{position:absolute;left:50%;bottom:calc(100% - 26px);height:min(calc(100svh - 545px),440px);min-height:230px;aspect-ratio:449/720;transform:translateX(-50%);perspective:900px;pointer-events:none;z-index:1}
+.hero-av .tilt{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.hero-av .fig{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 1px rgba(255,71,87,.9)) drop-shadow(0 0 22px rgba(225,29,46,.5)) drop-shadow(0 24px 30px rgba(0,0,0,.7))}
+.hero-av .ghost{position:absolute;inset:0;background:linear-gradient(180deg,#ff4757,#e11d2e 60%,#5c0812);-webkit-mask:url(img/avatar-full.webp) center/contain no-repeat;mask:url(img/avatar-full.webp) center/contain no-repeat;transform:translateZ(-70px) scale(1.08);opacity:.45;filter:blur(6px)}
+.hero-av .ring{position:absolute;left:50%;bottom:-3%;width:115%;aspect-ratio:1;margin-left:-57.5%;transform:rotateX(78deg);border-radius:50%;border:1px solid rgba(255,71,87,.55);box-shadow:0 0 40px rgba(225,29,46,.45),inset 0 0 40px rgba(225,29,46,.35)}
+.hero-av .ring::after{content:"";position:absolute;inset:14%;border-radius:50%;border:1px dashed rgba(255,71,87,.4);animation:spin 18s linear infinite}
+.hero-av .tag{position:absolute;right:118%;top:30%;white-space:nowrap;font:500 10px/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border-right:1px solid var(--red);padding:2px 10px 2px 0;text-align:right;transform:translateZ(40px)}
+.hero-av .tag b{display:block;color:var(--txt);font-weight:500}
+.card-id{z-index:2}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:1100px){.hero-av .tag{display:none}}
+@media (max-width:700px){.hero-av{position:relative;left:auto;bottom:auto;transform:none;margin:0 auto -18px;height:300px}}
+
+/* discord section */
+.dc-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:28px;align-items:start}
+.dc-card{background:#111214;border:1px solid var(--line2);overflow:hidden;position:relative}
+.dc-banner{height:120px;background:radial-gradient(120% 140% at 20% 0%,#ff4757 0%,#e11d2e 35%,#3a0910 75%,#120508 100%);position:relative;overflow:hidden}
+.dc-banner::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(0,0,0,.18) 22px 23px)}
+.dc-av{position:absolute;left:22px;top:66px;width:96px;height:96px;border-radius:50%;border:7px solid #111214;background:#111214;overflow:hidden;z-index:2}
+.dc-av img{width:100%;height:100%;object-fit:cover}
+.dc-st{position:absolute;left:94px;top:136px;width:24px;height:24px;border-radius:50%;background:#23a55a;border:5px solid #111214;z-index:3}
+.dc-st.idle{background:#f0b232}
+.dc-body{padding:64px 22px 22px}
+.dc-name{font-weight:800;font-size:24px;letter-spacing:-.02em}
+.dc-user{font:500 13px var(--mono);color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dc-badge{font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;background:rgba(225,29,46,.16);color:var(--red2);border:1px solid var(--line2);padding:2px 7px}
+.dc-box{background:#1b1c20;margin-top:16px;padding:14px 16px}
+.dc-box h4{font:600 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.dc-box p{font-size:15px;color:#dcd3d4}
+.dc-roles{display:flex;flex-wrap:wrap;gap:6px}
+.dc-roles span{display:inline-flex;align-items:center;gap:6px;font-size:13px;background:#26272c;padding:4px 9px}
+.dc-roles span::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c,#e11d2e)}
+.dc-act{display:flex;gap:12px;align-items:center}
+.dc-act img{width:52px;height:52px;object-fit:cover}
+.dc-act strong{display:block;font-size:14px}.dc-act small{color:var(--mute);font-size:13px}
+.dc-actions{display:flex;gap:8px;margin-top:16px}
+.dc-actions .btn{flex:1;justify-content:center}
+.inv-list{display:grid;gap:16px}
+.inv{background:#111214;border:1px solid var(--line);padding:18px;display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:center;transition:border-color .3s,transform .4s var(--ease)}
+.inv:hover{border-color:var(--red);transform:translateY(-3px)}
+.inv img{width:64px;height:64px;object-fit:cover;border-radius:18px}
+.inv small{font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.inv strong{display:block;font-size:18px;letter-spacing:-.01em;margin:2px 0}
+.inv .cnt{font:500 12px var(--mono);color:var(--mute);display:flex;gap:14px;flex-wrap:wrap}
+.inv .cnt i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#23a55a;font-style:normal}
+.inv .cnt i.off{background:#80848e}
+.inv .btn{padding:10px 18px}
+.dc-note{font:500 11px var(--mono);color:var(--mute);letter-spacing:.06em}
+@media (max-width:900px){.dc-grid{grid-template-columns:1fr}.inv{grid-template-columns:52px 1fr}.inv img{width:52px;height:52px}.inv .btn{grid-column:1/-1;justify-content:center}}
+
+/* mod queue game */
+.mq-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}
+.mq-rules{display:grid;gap:8px;font:500 12px var(--mono);color:var(--mute);margin-bottom:26px}
+.mq-rules b{color:var(--red2);font-weight:500}
+.mq-best{display:flex;gap:28px;font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.mq-best strong{display:block;font:800 34px "Inter Tight";letter-spacing:-.03em;color:var(--txt)}
+.mq-win{background:#0e0f11;border:1px solid var(--line2);position:relative;overflow:hidden;box-shadow:0 40px 120px -40px rgba(225,29,46,.45)}
+.mq-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #222;font:500 12px var(--mono);color:var(--mute)}
+.mq-bar .hash{color:var(--txt);font-family:"Inter Tight";font-weight:700;font-size:15px}
+.mq-bar .sp{flex:1}
+.mq-hud{display:flex;gap:14px}
+.mq-hud b{color:var(--txt);font-weight:500}
+.mq-hud .hp{color:var(--red2)}
+.mq-feed{height:420px;overflow:hidden;position:relative;padding:12px 0;display:flex;flex-direction:column;justify-content:flex-end}
+.mq-msg{display:grid;grid-template-columns:36px 1fr;gap:10px;padding:7px 16px;cursor:crosshair;user-select:none;transition:background .15s}
+.mq-msg:hover{background:#17181b}
+.mq-msg .pf{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+.mq-msg .nm{font-weight:700;font-size:14px}.mq-msg .nm small{font:400 11px var(--mono);color:#6d6f78;margin-left:8px}
+.mq-msg .tx{font-size:14px;color:#dbdee1;word-break:break-word}
+.mq-msg.banned{background:rgba(225,29,46,.16)!important}
+.mq-msg.banned .tx{text-decoration:line-through;color:#8a5a5f}
+.mq-msg.wrong{background:rgba(250,166,26,.14)!important}
+.mq-msg.missed{background:rgba(225,29,46,.08)}
+.mq-pop{position:absolute;font:800 18px "Inter Tight";color:var(--red2);pointer-events:none;z-index:5}
+.mq-over{position:absolute;inset:44px 0 0;display:grid;place-items:center;text-align:center;background:rgba(10,5,6,.86);backdrop-filter:blur(4px);z-index:4;padding:24px}
+.mq-over h3{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.mq-over p{color:var(--mute);margin:10px 0 20px;font:500 13px var(--mono)}
+.mq-over[hidden]{display:none}
+@media (max-width:900px){.mq-grid{grid-template-columns:1fr}.mq-feed{height:380px}}
+
+/* molten footer */
+footer.molten{position:relative;overflow:hidden;min-height:min(100svh,860px);display:flex;flex-direction:column;justify-content:flex-end;padding-top:0;background:radial-gradient(120% 70% at 50% 115%,#ff4757 0%,#8a0d18 38%,#0a0506 78%)}
+#molten{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+footer.molten>*:not(#molten){position:relative;z-index:2}
+footer.molten .big-name{color:#0a0506;margin-bottom:22px;text-shadow:0 0 60px rgba(255,120,80,.25)}
+footer.molten .row{background:rgba(10,5,6,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px 28px;max-width:none;border-top:1px solid var(--line2);color:#c9b8ba}
+.deep{position:absolute!important;left:0;right:0;top:9%;z-index:2}
+.deep .mono{font:500 11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,220,222,.7)}
+.deep h2{font-size:clamp(46px,7.4vw,120px);line-height:.9;letter-spacing:-.045em;font-weight:900;margin:12px 0}
+.deep h2 .it{color:#fff}
+.sinker{position:absolute!important;right:12%;top:26%;width:min(18vw,200px);aspect-ratio:449/720;z-index:2;pointer-events:none;filter:drop-shadow(0 0 18px rgba(255,71,87,.6)) saturate(.7) brightness(.85)}
+.sinker img{width:100%;height:100%;object-fit:contain}
+@media (max-width:900px){.sinker{right:6%;top:auto;bottom:34%;width:110px}.deep{top:7%}}
+
+/* secret */
+.secret{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(10,5,6,.9);backdrop-filter:blur(6px);text-align:center;padding:24px;cursor:pointer}
+.secret[hidden]{display:none}
+.secret h3{font-size:clamp(48px,9vw,140px);font-weight:900;letter-spacing:-.05em;line-height:.9}
+.secret p{font:500 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-top:18px}
+.hint{font:500 10px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,220,222,.45)}
+.nl a.play-l::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#23a55a;margin-right:7px;box-shadow:0 0 8px #23a55a;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -275,10 +381,11 @@ footer a:hover{color:var(--txt)}
 
 <nav>
   <a class="logo" href="#top" data-mag><img src="img/avatar-96.webp" alt="" width="30" height="30"><span>Jace<i>.</i></span></a>
-  <div class="nl"><a href="#skills">Skills</a><a href="#path">Path</a><a href="#roles">Servers</a><a href="#experience">Experience</a><a href="#availability">Availability</a></div>
+  <div class="nl"><a href="#skills">Skills</a><a href="#path">Path</a><a href="#roles">Servers</a><a href="#experience">Experience</a><a href="#availability">Availability</a><a href="#play" class="play-l">Play</a></div>
   <a class="btn btn-red" href="#contact" data-mag>Hire me</a>
 </nav>
 
+<canvas id="embers" aria-hidden="true"></canvas>
 <div class="page">
 <header class="hero" id="top">
   <div class="hero-grid" aria-hidden="true"></div>
@@ -294,6 +401,7 @@ footer a:hover{color:var(--txt)}
         <a class="btn btn-line" href="#contact" data-mag>Contact me</a>
       </div>
       <div class="card-wrap h-card">
+        <div class="hero-av" aria-hidden="true"><div class="tilt"><div class="ring"></div><div class="ghost"></div><img class="fig" src="img/avatar-full.webp" alt="" width="449" height="720"><div class="tag"><b>Roblox · @Shaun4211</b>R6 · Korblox</div></div></div>
         <aside class="card-id" aria-label="Profile summary">
           <span class="card-chip mono">Staff ID</span>
           <div class="card-head">
@@ -395,6 +503,70 @@ footer a:hover{color:var(--txt)}
   </div>
 </section>
 
+<section id="discord">
+  <div class="wrap">
+    <div class="head">
+      <div class="idx"><b>06</b>Find me on Discord</div>
+      <div><h2 class="split">Where the work <span class="it">actually happens.</span></h2>
+      <p class="lead fade">Add me directly, or drop into a server I help run. Server numbers below come live from Discord.</p></div>
+    </div>
+    <div class="dc-grid">
+      <article class="dc-card fade" aria-label="Discord profile">
+        <div class="dc-banner"></div>
+        <div class="dc-av"><img src="img/avatar.webp" alt="Jace's avatar" width="96" height="96" loading="lazy"></div>
+        <span class="dc-st" id="dc-st" title="Usually online"></span>
+        <div class="dc-body">
+          <div class="dc-name">Jace</div>
+          <div class="dc-user">shaunjace112409 <span class="dc-badge">Open for hire</span></div>
+          <div class="dc-box"><h4>About me</h4><p>Discord community moderator, admin &amp; staff lead. Based in Japan (JST).</p></div>
+          <div class="dc-box"><h4>Roles held</h4><div class="dc-roles"><span style="--c:#ff4757">Owner</span><span style="--c:#e11d2e">Admin</span><span style="--c:#f0b232">Head Moderator</span><span style="--c:#eb459e">Senior Moderator</span><span style="--c:#5865f2">Moderator</span><span style="--c:#80848e">Tester</span></div></div>
+          <div class="dc-box"><h4>Currently moderating</h4><div class="dc-act"><img src="img/throw-an-egg-into-space.webp" alt="" width="52" height="52" loading="lazy"><div><strong>Throw An Egg Into Space</strong><small>Moderator · 300k peak CCU</small></div></div></div>
+          <div class="dc-actions"><button class="btn btn-red copy-dc" type="button" data-mag>Copy username</button><a class="btn btn-line" href="https://www.roblox.com/users/5246098863/profile" target="_blank" rel="noopener" data-mag>Roblox profile</a></div>
+        </div>
+      </article>
+      <div class="inv-list">
+        <div class="inv fade" data-code="72pCawaGS" data-fb="Open invite · join to see who's in">
+          <img src="img/avatar-96.webp" alt="" width="64" height="64" loading="lazy">
+          <div><small>Portfolio server</small><strong>Jace's portfolio</strong><div class="cnt">Checking Discord…</div></div>
+          <a class="btn btn-red" href="https://discord.gg/72pCawaGS" target="_blank" rel="noopener" data-mag>Join</a>
+        </div>
+        <div class="inv fade" data-code="d6jmFRYhp" data-fb="11,910 members · 300k peak CCU game">
+          <img src="img/throw-an-egg-into-space.webp" alt="" width="64" height="64" loading="lazy">
+          <div><small>Moderator · Throw An Egg Into Space</small><strong>Throw An Egg Into Space</strong><div class="cnt">Checking Discord…</div></div>
+          <a class="btn btn-line" href="https://discord.gg/d6jmFRYhp" target="_blank" rel="noopener" data-mag>Join</a>
+        </div>
+        <p class="dc-note fade">● Counts refresh every time the page loads.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="play">
+  <div class="wrap">
+    <div class="head">
+      <div class="idx"><b>07</b>Try the job</div>
+      <div><h2 class="split">Can you <span class="it">hold the line?</span></h2>
+      <p class="lead fade">This is the job in one window. Spam is flooding #general: ban every rule-breaker before it scrolls away, and leave the regulars alone.</p></div>
+    </div>
+    <div class="mq-grid">
+      <div class="mq-copy fade">
+        <div class="mq-rules">
+          <span><b>Click</b> scams, raids, account sales, spam: ban, +100</span>
+          <span><b>Streak</b> clean bans in a row raise your multiplier, up to x5</span>
+          <span><b>Lose a life</b> for banning a regular or letting a scam scroll away</span>
+          <span><b>3 lives.</b> The chat speeds up the longer you last.</span>
+        </div>
+        <div class="mq-best"><div>Last shift<strong id="mq-last">0</strong></div><div>Your best<strong id="mq-best">0</strong></div></div>
+      </div>
+      <div class="mq-win fade">
+        <div class="mq-bar"><span class="hash"># general</span><span class="sp"></span><div class="mq-hud"><span>Score <b id="mq-score">0</b></span><span>x<b id="mq-combo">1</b></span><span class="hp" id="mq-lives" aria-label="Lives">♥♥♥</span></div></div>
+        <div class="mq-feed" id="mq-feed" data-cur="Ban"></div>
+        <div class="mq-over" id="mq-over"><div><h3 id="mq-title">Mod queue</h3><p id="mq-sub">Ban the bad ones. Keep the chat alive.</p><button class="btn btn-red" id="mq-go" type="button">Start shift</button></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="contact" style="padding-top:40px">
   <div class="wrap cta">
     <span class="mono">● Open for hire · Let's work together</span>
@@ -415,11 +587,15 @@ footer a:hover{color:var(--txt)}
   </div>
 </section>
 
-<footer>
+<footer class="molten">
+  <canvas id="molten" aria-hidden="true"></canvas>
+  <div class="deep wrap"><span class="mono">● End of the page · Still reading?</span><h2 class="split">Cool head, <span class="it">hot server.</span></h2><span class="hint">psst: type jace</span></div>
+  <div class="sinker" aria-hidden="true"><img src="img/avatar-full.webp" alt="" width="449" height="720" loading="lazy"></div>
   <div class="big-name" aria-hidden="true"><span>J</span><span>A</span><span>C</span><span>E</span><span>.</span></div>
   <div class="wrap row"><span>© 2026 Jace — Discord community moderation</span><a href="#top">Back to top ↑</a><span>Not affiliated with Roblox or Discord.</span></div>
 </footer>
 </div>
+<div class="secret" hidden><div><h3>You found <span class="it">it.</span></h3><p>Jace approves · click to close</p></div></div>
 
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
@@ -486,6 +662,7 @@ function tick(){
   $('#jst').textContent=`${String(h).padStart(2,'0')}:${parts.minute}`;
   $('#jst-d').textContent=`${wk} in Japan`;
   $('#live').classList.toggle('on',on);
+  $('#dc-st').classList.toggle('idle',!on);
   $('#live-t').textContent=on?'Usually online now':'Usually back at 4 pm JST';
 }
 tick();setInterval(tick,15000);
@@ -493,6 +670,113 @@ tick();setInterval(tick,15000);
 /* ---------- motion ---------- */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+let emberBurst=()=>{};
+
+/* ---------- live Discord invite counts (fallback text if Discord says no) ---------- */
+$$('.inv[data-code]').forEach(async el=>{
+  try{
+    const r=await fetch(`https://discord.com/api/v9/invites/${el.dataset.code}?with_counts=true`);
+    if(!r.ok)throw 0;
+    const d=await r.json(),g=d.guild||{};
+    if(g.name)el.querySelector('strong').textContent=g.name;
+    if(g.icon)el.querySelector('img').src=`https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128`;
+    el.querySelector('.cnt').innerHTML=`<span><i></i>${num(d.approximate_presence_count||0)} online</span><span><i class="off"></i>${num(d.approximate_member_count||0)} members</span>`;
+  }catch(e){el.querySelector('.cnt').textContent=el.dataset.fb}
+});
+
+/* ---------- mod queue mini game ---------- */
+{
+const feed=$('#mq-feed'),win=$('.mq-win'),over=$('#mq-over');
+const okMsg=["gg that last update was fire","when is the next egg event?","anyone trading pets?","just hit 1M eggs lol","how do i rebirth","thanks mods for the giveaway","lf group for a space run","w update","my egg landed on the moon 😭","who's on for the event later","new map looks clean","is the shop reset today?"];
+const badMsg=["FREE ROBUX → robux-gift.xyz","@everyone JOIN MY SERVER discord.gg/xxxx","selling accounts cheap dm me","CLICK FOR FREE NITRO nitro-claim.ru","AAAAAAAAAAAAAAAAAAAAAA","send me ur password ill give pets","buy cheap robux t.me/robuxshop","dm me for admin perms (real)"];
+const users=[["eggfan_22","#5865f2"],["nova","#eb459e"],["pixelpanda","#23a55a"],["skyhop","#f0b232"],["tomatoboy","#ff7a45"],["luna.rbx","#b07cff"],["crash","#3ba5d1"],["milo","#e67e22"],["yuki","#ff4757"]];
+const G={on:false,score:0,combo:0,lives:3,gap:1100,t:0};let vis=false,best=0;
+try{best=+localStorage.getItem('jace-mq-best')||0}catch(e){}
+$('#mq-best').textContent=num(best);
+const pick=a=>a[Math.random()*a.length|0];
+const mult=()=>Math.min(5,1+Math.floor(G.combo/3));
+const hud=()=>{$('#mq-score').textContent=num(G.score);$('#mq-combo').textContent=mult();$('#mq-lives').textContent='♥'.repeat(G.lives)+'♡'.repeat(3-G.lives)};
+const pop=(x,y,txt)=>{const b=win.getBoundingClientRect(),p=document.createElement('span');p.className='mq-pop';p.textContent=txt;p.style.left=x-b.left+'px';p.style.top=y-b.top+'px';win.append(p);p.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:'translate(-50%,-180%)',opacity:0}],{duration:750,easing:'ease-out'}).onfinish=()=>p.remove()};
+const lose=()=>{G.combo=0;G.lives--;hud();win.animate([{transform:'none'},{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'none'}],{duration:260});if(G.lives<=0)end()};
+const spawn=(bad=Math.random()<.35)=>{
+  const [n,c]=pick(users),el=document.createElement('div');
+  el.className='mq-msg';if(bad)el.dataset.bad=1;
+  el.innerHTML=`<span class="pf" style="background:${c}">${n[0].toUpperCase()}</span><div><div class="nm" style="color:${c}">${n}<small>Today at ${new Date().toTimeString().slice(0,5)}</small></div><div class="tx">${esc(pick(bad?badMsg:okMsg))}</div></div>`;
+  feed.append(el);
+  el.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
+  while(feed.firstElementChild&&feed.firstElementChild.offsetTop<4){
+    const f=feed.firstElementChild;f.remove();
+    if(G.on&&f.dataset.bad&&!f.dataset.done){pop(win.getBoundingClientRect().left+win.offsetWidth/2,win.getBoundingClientRect().top+70,'Missed one');lose()}
+  }
+};
+const sync=()=>{clearTimeout(G.t);if(G.on&&vis&&!document.hidden)G.t=setTimeout(step,G.gap)};
+const step=()=>{spawn();G.gap=Math.max(450,G.gap-18);sync()};
+const end=()=>{
+  G.on=false;sync();best=Math.max(best,G.score);
+  try{localStorage.setItem('jace-mq-best',best)}catch(e){}
+  $('#mq-best').textContent=num(best);$('#mq-last').textContent=num(G.score);
+  $('#mq-title').textContent=G.score>=best&&G.score>0?'New best.':'Shift over';
+  $('#mq-sub').textContent=`Score ${num(G.score)} · Best ${num(best)}`;
+  $('#mq-go').textContent='Play again';over.hidden=false;
+};
+$('#mq-go').addEventListener('click',()=>{Object.assign(G,{on:true,score:0,combo:0,lives:3,gap:1100});feed.innerHTML='';hud();over.hidden=true;spawn(false);sync()});
+feed.addEventListener('click',e=>{
+  const m=e.target.closest('.mq-msg');if(!G.on||!m||m.dataset.done)return;m.dataset.done=1;
+  if(m.dataset.bad){G.combo++;const pts=100*mult();G.score+=pts;m.classList.add('banned');pop(e.clientX,e.clientY,'+'+pts);hud()}
+  else{m.classList.add('wrong');pop(e.clientX,e.clientY,'Wrong ban');lose()}
+});
+new IntersectionObserver(([e])=>{vis=e.isIntersecting;sync()}).observe(win);
+document.addEventListener('visibilitychange',sync);
+for(let i=0;i<7;i++)spawn(false);
+}
+
+/* ---------- easter egg: type "jace" or click the logo 5 times ---------- */
+{
+const secret=$('.secret');let keys='',clicks=[];
+const reveal=()=>{secret.hidden=false;emberBurst()};
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){secret.hidden=true;return}
+  if(e.key.length!==1||e.target.closest?.("input,textarea,[contenteditable]"))return;
+  keys=(keys+e.key.toLowerCase()).slice(-4);if(keys==='jace')reveal();
+});
+secret.addEventListener('click',()=>secret.hidden=true);
+$('.logo').addEventListener('click',()=>{const n=Date.now();clicks=clicks.filter(c=>n-c<1500);clicks.push(n);if(clicks.length>=5){clicks=[];reveal()}});
+}
+
+/* ---------- molten footer: WebGL lava, CSS gradient when WebGL is missing ---------- */
+(()=>{
+const cv=$('#molten'),ft=cv.parentElement,gl=cv.getContext('webgl',{antialias:false,powerPreference:'low-power'});
+if(!gl){cv.remove();return}
+const fs=`precision mediump float;uniform vec2 r;uniform float t;uniform vec3 m;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
+void main(){vec2 uv=gl_FragCoord.xy/r,s=vec2(r.x/r.y,1.)*2.2,p=uv*s;
+vec2 d=p-m.xy*s;float dl=length(d);p+=d/(dl+1e-4)*sin(dl*14.-t*6.)*exp(-dl*2.5)*m.z*.15;
+vec2 q=vec2(fbm(p+vec2(0.,t*.05)),fbm(p+vec2(5.2,1.3)-t*.04));
+float f=fbm(p+2.4*q+vec2(t*.03,-t*.08));
+vec3 c=mix(vec3(.06,.01,.015),vec3(.45,.03,.06),smoothstep(.3,.7,f));
+c=mix(c,vec3(1.,.28,.2),smoothstep(.62,.9,f));c+=pow(smoothstep(.75,1.,f),3.)*.8*vec3(1.,.55,.3);
+gl_FragColor=vec4(mix(vec3(.039,.02,.024),c,1.-smoothstep(.2,.95,uv.y)),1.);}`;
+const sh=(k,src)=>{const s=gl.createShader(k);gl.shaderSource(s,src);gl.compileShader(s);return s};
+const pr=gl.createProgram();
+gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'));
+gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);
+if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.remove();return}
+gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const al=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+const ur=gl.getUniformLocation(pr,'r'),ut=gl.getUniformLocation(pr,'t'),um=gl.getUniformLocation(pr,'m'),M=[.5,.3,0];
+const draw=t=>{gl.uniform2f(ur,cv.width,cv.height);gl.uniform1f(ut,t);gl.uniform3f(um,M[0],M[1],M[2]);gl.drawArrays(gl.TRIANGLES,0,3)};
+const size=()=>{cv.width=Math.max(1,ft.clientWidth*.5|0);cv.height=Math.max(1,ft.clientHeight*.5|0);gl.viewport(0,0,cv.width,cv.height);if(reduce)draw(8)};
+size();addEventListener('resize',size);
+if(reduce)return;
+let on=false,raf=0;const t0=performance.now();
+const loop=now=>{M[2]*=.96;draw((now-t0)/1000);raf=on?requestAnimationFrame(loop):0};
+new IntersectionObserver(([e])=>{on=e.isIntersecting;if(on&&!raf)raf=requestAnimationFrame(loop)}).observe(ft);
+ft.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();M[0]=(e.clientX-b.left)/b.width;M[1]=1-(e.clientY-b.top)/b.height;M[2]=1},{passive:true});
+})();
+
 if(!window.gsap||reduce){document.documentElement.classList.add('reduce');$('.loader')?.remove();}
 else{
 gsap.registerPlugin(ScrollTrigger,SplitText,ScrambleTextPlugin);
@@ -604,11 +888,41 @@ document.fonts.ready.then(()=>{
   ScrollTrigger.create({start:200,end:'max',onUpdate:s=>{const hide=s.direction===1;if(hide!==navHidden){navHidden=hide;gsap.to('nav',{yPercent:hide?-120:0,duration:.6,ease:'power3.out',overwrite:true})}},onLeaveBack:()=>{navHidden=false;gsap.to('nav',{yPercent:0,duration:.6,overwrite:true})}});
   $$('.nl a').forEach(a=>{const sec=$(a.getAttribute('href'));ScrollTrigger.create({trigger:sec,start:'top 50%',end:'bottom 50%',onToggle:s=>a.classList.toggle('on',s.isActive)})});
 
+  /* floating avatar + footer sinker */
+  gsap.to('.hero-av .tilt',{y:-12,yoyo:true,repeat:-1,duration:2.4,ease:'sine.inOut'});
+  gsap.to('.sinker',{y:24,rotation:6,yoyo:true,repeat:-1,duration:3,ease:'sine.inOut'});
+
   ScrollTrigger.refresh();
 });
 
+/* ---------- embers: one 2D canvas on the gsap ticker ---------- */
+{
+const cv=$('#embers'),cx=cv.getContext('2d'),P=[],ptr={x:-999,y:-999};let W,H,dpr;
+const size=()=>{dpr=Math.min(devicePixelRatio,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)};
+const make=(x,y,burst)=>({x:x??Math.random()*W,y:y??H+10,vx:burst?(Math.random()-.5)*6:(Math.random()-.5)*.3,vy:burst?-Math.random()*6-1:-Math.random()*.6-.2,r:Math.random()*1.8+.6,life:1,h:Math.random()*30});
+size();addEventListener('resize',size);
+for(let i=0,n=fine?60:28;i<n;i++){const p=make();p.y=Math.random()*H;P.push(p)}
+if(fine)addEventListener('pointermove',e=>{ptr.x=e.clientX;ptr.y=e.clientY},{passive:true});
+emberBurst=()=>{for(let i=0;i<80;i++)P.push(Object.assign(make(W/2,H/2,true),{burst:1}))};
+gsap.ticker.add(()=>{
+  if(document.hidden)return;
+  cx.clearRect(0,0,W,H);cx.globalCompositeOperation='lighter';
+  for(let i=P.length-1;i>=0;i--){
+    const p=P[i],dx=p.x-ptr.x,dy=p.y-ptr.y,d=Math.hypot(dx,dy);
+    if(d<120){const f=(120-d)/120*.6;p.vx+=dx/d*f;p.vy+=dy/d*f}
+    p.vx*=.96;p.vy=p.vy*.96-.02;p.x+=p.vx+Math.sin(p.y*.01)*.2;p.y+=p.vy;
+    if(p.burst)p.life-=.012;
+    if(p.y<-10||p.life<=0){if(p.burst)P.splice(i,1);else Object.assign(p,make());continue}
+    cx.fillStyle=`hsla(${p.h},100%,${55+p.h}%,${.55*p.life})`;
+    cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();
+  }
+});
+}
+
 /* ---------- mouse-only extras ---------- */
 if(fine){
+  const ary=gsap.quickTo('.hero-av .tilt','rotationY',{duration:1.2,ease:'power3'}),arx=gsap.quickTo('.hero-av .tilt','rotationX',{duration:1.2,ease:'power3'});
+  addEventListener('pointermove',e=>{ary((e.clientX/innerWidth-.5)*30);arx((e.clientY/innerHeight-.5)*-14)},{passive:true});
   const glx=gsap.quickTo('.glow','x',{duration:1.8,ease:'power3'}),gly=gsap.quickTo('.glow','y',{duration:1.8,ease:'power3'});
   const gx=gsap.quickTo('.hero .hero-grid','x',{duration:2,ease:'power3'});
   const cur=$('.cur');
